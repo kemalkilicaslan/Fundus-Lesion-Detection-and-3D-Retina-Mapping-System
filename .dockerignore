@@ -1,0 +1,25 @@
+# Version control
+.git
+.gitignore
+.github
+
+# Python cache and virtual environments (the image serves only the viewer)
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+
+# Datasets, weights and generated results
+data/
+models/
+outputs/
+*.zip
+
+# Node dependencies and build output (rebuilt inside the image)
+web/node_modules/
+web/dist/
+
+# README figures
+Fundus-Lesion-Detection-and-3D-Retina-Mapping-*.jpg

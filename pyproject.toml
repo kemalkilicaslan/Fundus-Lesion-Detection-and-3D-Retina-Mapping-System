@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retina3d"
+version = "0.1.0"
+description = "Fundus lesion detection and 3D retina mapping: optic disc, fovea and diabetic-retinopathy lesions with YOLO26, a reduced-eye model that places every finding on the eyeball, screening read-outs, and a browser viewer that runs the models locally."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-only" }
+authors = [{ name = "Kemal Kılıçaslan" }]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "opencv-python-headless>=4.9",
+    "onnxruntime>=1.18",
+    "pandas>=2.0",
+    "matplotlib>=3.8",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+train = ["ultralytics>=8.4.224"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+retina3d = "retina3d.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E741"]

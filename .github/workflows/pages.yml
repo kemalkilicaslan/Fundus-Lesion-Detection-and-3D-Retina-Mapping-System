@@ -1,0 +1,59 @@
+# Publishes the viewer to GitHub Pages. It runs only when started by hand (Actions tab > Deploy viewer >
+# Run workflow); a push never publishes anything.
+name: Deploy viewer
+
+on:
+  workflow_dispatch:
+    inputs:
+      models_release:
+        description: "Release tag whose assets hold the ddr-*.onnx models and their ddr-*.json thresholds (empty: no models)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Fetch the models from the release
+        if: inputs.models_release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p public/models
+          gh release download "${{ inputs.models_release }}" --repo "${{ github.repository }}" \
+            --pattern "ddr-*.onnx" --pattern "ddr-*.json" --dir public/models
+          ls -la public/models
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

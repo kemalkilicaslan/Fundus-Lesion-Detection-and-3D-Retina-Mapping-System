@@ -1,0 +1,9 @@
+services:
+  fundus-retina-viewer:
+    build: .
+    image: fundus-lesion-detection-and-3d-retina-mapping-system:latest
+    container_name: fundus-lesion-detection-and-3d-retina-mapping-system
+    ports:
+      - "8080:80"                # the viewer at http://localhost:8080
+    volumes:
+      - ./web/public/models:/usr/share/nginx/html/models:ro   # ONNX models and thresholds (retina3d export, make thresholds)

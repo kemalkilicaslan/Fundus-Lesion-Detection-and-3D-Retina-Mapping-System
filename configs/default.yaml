@@ -1,0 +1,51 @@
+# Settings for retina3d. Every key is optional; unknown keys are errors.
+
+eye:
+  retina_radius_mm: 12.0      # radius of the retinal sphere (schematic adult eye)
+  nodal_to_retina_mm: 17.0    # reduced eye: nodal point 17 mm in front of the retina (~0.29 mm per degree)
+  disc_fovea_deg: 15.6        # fovea -> disc centre in the visual field: 15.5 deg horizontal, 1.5 deg vertical
+  projection: equidistant     # image radius vs field angle: equidistant | gnomonic | stereographic
+  fallback_field_deg: 45.0    # camera field when the disc or the fovea is missing
+  etdrs_mm: [1.0, 3.0, 6.0]   # ring diameters around the fovea
+
+fov:
+  size: 1920                  # field-of-view circle normalised to this many pixels across
+  analysis_width: 512
+
+tiles:
+  size: 1024                  # train the lesion model with imgsz=1024
+  min_overlap: 128
+  min_visible: 0.4
+
+lesions:
+  weights: models/ddr-lesions.onnx
+  classes: [hard exudate, retinal hemorrhage, microaneurysm, soft exudate]
+  imgsz: 1024
+  conf: 0.25            # classes without a threshold in <weights>.json (make thresholds writes one per class)
+  iou: 0.5
+
+landmarks:
+  weights: models/ddr-landmarks.onnx
+  classes: [optic disc, fovea]
+  imgsz: 640
+  conf: 0.25
+  iou: 0.5
+
+qc:
+  disc_mm: [1.2, 2.6]
+  disc_fovea_dd: [1.8, 3.6]
+  field_deg: [25.0, 70.0]
+
+screening:                    # read-outs for diabetic eye screening (src/retina3d/screening.py)
+  min_lesions: 8              # haemorrhages and exudates that make DR referable (chosen on IDRiD train)
+  dd: typical                 # disc diameter used near the fovea: typical | measured (when plausible); chosen on IDRiD train
+  typical_dd_mm: 1.8
+
+vlm:
+  model: vlm-4b
+  prompts:                    # prompt sent to the model -> landmark class
+    optic disc: optic disc
+    fovea: fovea
+  image_size: 1024
+  fovea_box_dd: 1.0
+  workers: 4
